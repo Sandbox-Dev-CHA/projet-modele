@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * COULEUR DE TEXTE PAR DÉFAUT, dans les deux thèmes.
+ *
+ * Sans cette règle, le texte qui ne porte pas de classe de couleur hérite du
+ * noir du navigateur. En thème clair, personne ne le remarque ; en thème sombre,
+ * il devient du noir sur navy — 1,46:1, illisible.
+ *
+ * La poser ICI plutôt que sur chaque écran évite que la faute se répète à chaque
+ * nouvel élément : c'est le défaut qui est corrigé, pas ses occurrences.
+ */
+@layer base {
+  body {
+    @apply text-space-indigo dark:text-altoneo-50;
+  }
+}

@@ -1,0 +1,41 @@
+# Fichier déployé sur la VM PROD : /opt/stacks/projet-modele/compose.yml
+#
+# Images construites par la CI et poussées sur ghcr.io (build-once / promote) :
+# on ne reconstruit jamais pour la production ce qui a été validé en recette :
+# c'est LA MÊME image, promue, avec un autre fichier d'environnement.
+#
+# Les backends sont bindés sur 127.0.0.1 UNIQUEMENT — le nginx de la VM est le
+# seul écouteur public de la machine.
+services:
+  web:
+    image: ghcr.io/its-53/projet-modele-web:prod
+    restart: unless-stopped
+    env_file: .env.prod
+    ports:
+      - "127.0.0.1:${PORT_WEB:?PORT_WEB doit être défini dans .env.prod}:80"
+
+  api:
+    image: ghcr.io/its-53/projet-modele-api:prod
+    restart: unless-stopped
+    env_file: .env.prod
+    ports:
+      - "127.0.0.1:${PORT_API:?PORT_API doit être défini dans .env.prod}:3000"
+    volumes:
+      # Fichiers déposés par les utilisateurs. Sur un volume et non en base :
+      # les sauvegardes de base restent légères, et aucun octet n'est servi
+      # directement par nginx — la route vérifie le droit avant de le rendre.
+      # ⚠ Une sauvegarde de la base seule ne restaure donc PAS ces fichiers.
+      - pm_data:/data
+    networks:
+      - default
+      - supabase
+
+networks:
+  # La Supabase est LOCALE À CETTE VM : chaque environnement a la sienne, et
+  # l'API rejoint son réseau pour atteindre Postgres sans passer par l'extérieur.
+  supabase:
+    external: true
+    name: supabase_default
+
+volumes:
+  pm_data:

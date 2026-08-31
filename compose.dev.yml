@@ -1,0 +1,48 @@
+# Environnement de DÉVELOPPEMENT local.
+#
+# - `db`        : Postgres seul, avec le schéma et le jeu de départ (db/local/).
+#                 Suffit pour développer l'API et le front (npm run dev:*).
+# - `api`/`web` : smoke-test des images conteneurisées, profil « images ».
+#                 Pour le dev au quotidien, préférer npm run dev:api + dev:web.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      # Port hôte décalé : 5432 est souvent déjà pris (Postgres local, autres piles).
+      - "55432:5432"
+    volumes:
+      # Scripts d'init appliqués UNE fois, sur base vide, en ordre alphabétique.
+      - ./db/local:/docker-entrypoint-initdb.d:ro
+      - pm_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      CORS_ORIGINS: http://localhost:8080
+    ports: ["3000:3000"]
+    profiles: ["images"]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_BASE_URL: /api
+    ports: ["8080:80"]
+    depends_on: [api]
+    profiles: ["images"]
+
+volumes:
+  pm_pgdata:

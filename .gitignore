@@ -1,0 +1,31 @@
+# Dépendances
+node_modules/
+
+# Sorties de construction
+dist/
+apps/*/dist/
+packages/*/dist/
+
+# Sorties de tests
+coverage/
+apps/*/coverage/
+apps/web/playwright-report/
+apps/web/test-results/
+apps/web/blob-report/
+apps/web/.playwright/
+
+# Sorties de la fabrique documentaire
+outils/docx-charte/*.docx
+outils/docx-charte/*.dotx
+outils/docx-charte/*.pdf
+outils/docx-charte/*.jpg
+
+# Environnements
+.env
+.env.*
+!.env.example
+
+# Systèmes
+.DS_Store
+Thumbs.db
+~$*

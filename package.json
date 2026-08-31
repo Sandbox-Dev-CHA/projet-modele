@@ -1,0 +1,21 @@
+{
+  "name": "@its/projet-modele",
+  "version": "0.1.0",
+  "private": true,
+  "description": "« Ce que fait l'application, en une ligne »",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build:shared": "npm run build --workspace @its/shared",
+    "build": "npm run build:shared && npm run build --workspace @its/api && npm run build --workspace @its/web",
+    "typecheck": "npm run build:shared && npm run typecheck --workspace @its/api && npm run typecheck --workspace @its/web",
+    "test": "npm run build:shared && npm run test --workspace @its/api",
+    "test:couverture": "npm run build:shared && npm run test:couverture --workspace @its/api",
+    "test:e2e": "npm run build:shared && npm run test:e2e --workspace @its/web",
+    "test:e2e:ui": "npm run test:e2e:ui --workspace @its/web",
+    "dev:api": "npm run dev --workspace @its/api",
+    "dev:web": "npm run dev --workspace @its/web"
+  },
+  "devDependencies": { "typescript": "^5.6.3" }
+}

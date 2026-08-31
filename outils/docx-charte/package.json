@@ -1,0 +1,8 @@
+{
+  "name": "docx-charte",
+  "private": true,
+  "description": "Fabrique les documents Word chartés Altonéo",
+  "dependencies": {
+    "docx": "^9.7.1"
+  }
+}

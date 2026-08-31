@@ -1,0 +1,129 @@
+name: CI
+
+# ÉCART ASSUMÉ AU SOCLE — dérivation bac à sable.
+#
+# Le socle ITS-53/Projet-Modele enchaîne ici build-once → ghcr.io → déploiement
+# par SSH (`staging` → VM STAGING, `main` → VM PROD sous approbation). Les jobs
+# `images`, `deploy-staging` et `deploy-prod` ont été RETIRÉS de cette
+# dérivation : Sandbox-Dev-CHA est une organisation de formation, elle ne
+# déploie sur aucune VM du groupe et ne détient aucun des secrets requis.
+#
+# Ce qui reste est la partie qui vaut ici : construire, vérifier les types,
+# jouer les tests d'intégration sur une vraie base, et le bout en bout.
+#
+# Pour rétablir la chaîne complète sur un vrai projet, reprendre le fichier
+# depuis le socle — cf. docs/EVOLUTION-DU-MODELE.md.
+on:
+  push:
+    branches: [staging, main]
+  pull_request:
+    branches: [staging, main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Lecture seule : sans les jobs d'images, aucun droit d'écriture sur les
+# paquets n'est nécessaire.
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build & tests
+    runs-on: ubuntu-latest
+    # Une vraie base : les tests sont d'intégration, le SQL n'est pas simulé.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Conteneur de service ÉPHÉMÈRE, joignable du seul job qui le démarre.
+          # Il n'y a donc rien à protéger par un mot de passe — et un mot de
+          # passe écrit en clair dans un fichier versionné apprend à celui qui
+          # copie ce workflow qu'on peut en écrire un.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prépare la base de test (schéma + jeu de départ)
+        run: |
+          for f in db/local/*.sql; do
+            echo ">> $f"
+            psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Typecheck
+        run: npm run typecheck
+      # Les seuils de couverture sont BLOQUANTS : ils empêchent qu'un pan entier
+      # de l'API parte sans aucun test. Ils montent avec le projet, ils ne
+      # redescendent pas — un seuil abaissé pour faire passer une PR ne remonte
+      # jamais, et le garde-fou disparaît sans que personne ne l'ait décidé.
+      - name: Tests d'intégration & couverture
+        run: npm run test:couverture
+        env:
+          DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: Bout en bout & accessibilité
+    runs-on: ubuntu-latest
+    # Même base de service que les tests d'intégration : le bout en bout traverse
+    # l'interface, le proxy, l'API ET la base. Le simuler ne vérifierait plus
+    # rien de ce pour quoi il existe.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Éphémère et joignable du seul job : rien à protéger, donc aucun mot
+          # de passe à écrire ici. Cf. le job build-test.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Prépare la base de test (schéma + jeu de départ)
+        run: |
+          for f in db/local/*.sql; do
+            echo ">> $f"
+            psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Construit @its/shared
+        run: npm run build:shared
+      - name: Installe le navigateur
+        run: npm run test:e2e:install --workspace @its/web
+      - name: Tests de bout en bout & accessibilité
+        run: npm run test:e2e --workspace @its/web
+      # Le rapport n'est publié qu'en cas d'échec : c'est le seul moment où
+      # quelqu'un l'ouvre, et il pèse plusieurs mégaoctets.
+      - name: Rapport Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: apps/web/playwright-report/
+          retention-days: 7
