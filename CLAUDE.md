@@ -279,11 +279,15 @@ ce qu'on a ajouté.
 > fait autorité : en cas de divergence, c'est lui qui a raison, et une
 > amélioration part en pull request là-bas avant d'être reportée ici.
 >
-> **Écart de la dérivation :** les jobs `images`, `deploy-staging` et
-> `deploy-prod` ont été retirés de `.github/workflows/ci-cd.yml`. Cette
-> organisation ne déploie sur aucune VM du groupe et ne détient aucun des secrets
-> requis. Le chapitre « Déploiement » ci-dessus et `docs/DEPLOIEMENT.md` restent
-> conservés et valables : ils décrivent ce qui se passe sur un vrai projet.
+> **Écarts de la dérivation, au nombre de deux :**
+>
+> 1. Les jobs `images`, `deploy-staging` et `deploy-prod` sont **retirés** de
+>    `.github/workflows/ci-cd.yml` — cette organisation ne déploie sur aucune VM
+>    du groupe et ne détient aucun des secrets requis. Le chapitre
+>    « Déploiement » ci-dessus et `docs/DEPLOIEMENT.md` restent conservés et
+>    valables : ils décrivent ce qui se passe sur un vrai projet.
+> 2. Un `.github/CODEOWNERS` est **ajouté** (absent du socle), qui demande la
+>    relecture de `@Sandbox-Dev-CHA/maintainers` sur chaque pull request.
 >
 > Un projet créé depuis ce modèle **remplace ce paragraphe** par ses propres
 > écarts.

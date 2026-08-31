@@ -9,10 +9,16 @@
 > sans accès à l'organisation de production. **Le socle fait toujours autorité :**
 > en cas de divergence, c'est `ITS-53/Projet-Modele` qui a raison.
 >
-> **Un écart assumé, et un seul** — les jobs `images`, `deploy-staging` et
-> `deploy-prod` ont été retirés de `.github/workflows/ci-cd.yml`. Cette
-> organisation ne déploie sur aucune VM du groupe et ne détient aucun des secrets
-> requis. Tout le reste est conservé à l'identique, y compris `infra/` et
+> **Deux écarts assumés, et deux seulement :**
+>
+> 1. Les jobs `images`, `deploy-staging` et `deploy-prod` ont été **retirés** de
+>    `.github/workflows/ci-cd.yml`. Cette organisation ne déploie sur aucune VM du
+>    groupe et ne détient aucun des secrets requis.
+> 2. Un `.github/CODEOWNERS` a été **ajouté** — il n'existe pas dans le socle. Il
+>    demande automatiquement la relecture de `@Sandbox-Dev-CHA/maintainers` sur
+>    chaque pull request, ce dépôt étant instancié par des alternants.
+>
+> Tout le reste est conservé à l'identique, y compris `infra/` et
 > `docs/DEPLOIEMENT.md`, qui restent à lire : ils décrivent ce qui se passe
 > réellement en production.
 >

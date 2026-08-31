@@ -1,0 +1,15 @@
+# Propriétaires du code
+#
+# ÉCART ASSUMÉ AU SOCLE — ce fichier n'existe pas dans ITS-53/Projet-Modele.
+# Il est ajouté ici parce que ce dépôt est instancié par des alternants : une
+# relecture par les mainteneurs est demandée automatiquement sur chaque pull
+# request, sans que personne n'ait à y penser.
+#
+# CODEOWNERS ne fait que DEMANDER la relecture. Pour la rendre bloquante,
+# passer `require_code_owner_review` à true dans le ruleset du dépôt.
+#
+# Un projet créé depuis ce modèle remplace ces lignes par ses propres
+# propriétaires — et supprime ce fichier s'il n'a pas d'équipe dédiée : un
+# CODEOWNERS qui référence une équipe inexistante est silencieusement inerte.
+
+* @Sandbox-Dev-CHA/maintainers
